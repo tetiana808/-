@@ -34,7 +34,7 @@ frames[-1] += round(total * FPS) - sum(frames)
 
 GRADE = ("eq=saturation=0.78:contrast=1.06:brightness=-0.035:gamma=0.97,"
          "colorbalance=rs=0.04:gs=0.01:bs=-0.05:rm=0.03:bm=-0.04:rh=0.02:bh=-0.03,"
-         "vignette=angle=PI/4.2,noise=alls=7:allf=t")
+         "vignette=angle=PI/4.2")
 
 def render_seg(i):
     vid, _ = segs[i]
@@ -114,7 +114,8 @@ if not os.path.exists(music):
                     "lowpass=f=900,aecho=0.8:0.85:600|1100:0.35|0.25,volume=0.9", "-ac", "2", music], check=True)
 
 # 4) фінальна збірка
-fc = (f"[0:v]subtitles={part}/subs.ass[vo];"
+DENOISE = os.environ.get("DENOISE", "")
+fc = (f"[0:v]tpad=stop_mode=clone:stop_duration=6,{DENOISE}subtitles={part}/subs.ass[vo];"
       "[1:a]aresample=48000,highpass=f=70,equalizer=f=160:t=q:w=1:g=3,equalizer=f=4500:t=q:w=1.5:g=-2,"
       "aecho=0.9:0.6:40|70:0.12|0.08,loudnorm=I=-16:TP=-1.5:LRA=9,pan=stereo|c0=c0|c1=c0[v];"
       "[2:a]volume=0.10,afade=t=in:d=3[m];"
@@ -122,6 +123,6 @@ fc = (f"[0:v]subtitles={part}/subs.ass[vo];"
 subprocess.run(["ffmpeg", "-v", "error", "-stats", "-y", "-f", "concat", "-safe", "0", "-i", f"{part}/concat.txt",
                 "-i", f"{part}/voice.wav", "-i", music, "-filter_complex", fc,
                 "-map", "[vo]", "-map", "[a]",
-                "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p",
-                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-shortest", out], check=True)
+                "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "8M", "-bufsize", "16M", "-pix_fmt", "yuv420p",
+                "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", "-t", f"{total:.3f}", out], check=True)
 print("done", out)
