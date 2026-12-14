@@ -1,0 +1,217 @@
+[
+ {
+  "name": "v1_A",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/8369975.png",
+   5,
+   0.45
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_9644240.png",
+   1.15,
+   0.52,
+   0.12,
+   false
+  ],
+  "outline": [
+   255,
+   205,
+   40
+  ],
+  "lines": [
+   [
+    "РАЗБОГАТЕТЬ",
+    "w"
+   ],
+   [
+    "НЕ СЛОЖНО.",
+    "y"
+   ],
+   [
+    "ЭТО НЕУДОБНО",
+    "bar"
+   ]
+  ],
+  "name_tag": "— ШОПЕНГАУЭР",
+  "text_w": 0.55
+ },
+ {
+  "name": "v1_B",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/3138263.png",
+   3,
+   0.8
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_9644232.png",
+   1.05,
+   0.56,
+   0.05,
+   true
+  ],
+  "outline": null,
+  "lines": [
+   [
+    "ПОЧЕМУ ТЫ",
+    "w"
+   ],
+   [
+    "ВСЁ ЕЩЁ",
+    "w"
+   ],
+   [
+    "БЕДЕН?",
+    "bar"
+   ]
+  ],
+  "name_tag": "— ШОПЕНГАУЭР",
+  "text_w": 0.5,
+  "max_size": 160
+ },
+ {
+  "name": "v1_C",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/3138263.png",
+   4,
+   0.9
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_bust.png",
+   1.0,
+   0.66,
+   0.02,
+   false
+  ],
+  "outline": [
+   255,
+   205,
+   40
+  ],
+  "lines": [
+   [
+    "ТОТ, КТО",
+    "w"
+   ],
+   [
+    "МЕНЬШЕ ХОЧЕТ,",
+    "w"
+   ],
+   [
+    "ИМЕЕТ БОЛЬШЕ",
+    "y"
+   ]
+  ],
+  "name_tag": "— ШОПЕНГАУЭР",
+  "text_w": 0.56
+ },
+ {
+  "name": "v2_A",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/1797245.png",
+   6,
+   0.45
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_9644240.png",
+   1.15,
+   0.6,
+   0.12,
+   false
+  ],
+  "outline": [
+   226,
+   40,
+   30
+  ],
+  "lines": [
+   [
+    "НИКОГДА",
+    "bar"
+   ],
+   [
+    "НЕ ГОВОРИ,",
+    "w"
+   ],
+   [
+    "СКОЛЬКО",
+    "w"
+   ],
+   [
+    "У ТЕБЯ ДЕНЕГ",
+    "y"
+   ]
+  ],
+  "name_tag": "— ШОПЕНГАУЭР",
+  "text_w": 0.5,
+  "max_size": 118
+ },
+ {
+  "name": "v2_B",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/857018.png",
+   4,
+   0.55
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_857104.png",
+   1.05,
+   0.5,
+   0.08,
+   true
+  ],
+  "outline": null,
+  "lines": [
+   [
+    "ДЕРЖИ",
+    "w"
+   ],
+   [
+    "ДИСТАНЦИЮ",
+    "y"
+   ],
+   [
+    "ДАЖЕ С БЛИЗКИМИ",
+    "bar"
+   ]
+  ],
+  "name_tag": "— ПРИТЧА ШОПЕНГАУЭРА",
+  "text_w": 0.55
+ },
+ {
+  "name": "v2_C",
+  "bg": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/bg/2034100.png",
+   5,
+   0.5
+  ],
+  "subject": [
+   "/tmp/claude-0/s/069222188777/scratchpad/work/cut/cut_5708176.png",
+   1.25,
+   0.5,
+   0.25,
+   false
+  ],
+  "outline": [
+   255,
+   255,
+   255
+  ],
+  "lines": [
+   [
+    "ЛЮДИ ПРОСТЯТ",
+    "w"
+   ],
+   [
+    "ТЕБЕ ВСЁ,",
+    "w"
+   ],
+   [
+    "КРОМЕ…",
+    "bar"
+   ]
+  ],
+  "name_tag": "— ШОПЕНГАУЭР",
+  "text_w": 0.5,
+  "max_size": 150
+ }
+]
