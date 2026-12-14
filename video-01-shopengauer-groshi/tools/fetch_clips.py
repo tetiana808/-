@@ -21,7 +21,7 @@ for r in t:
         rows.append((r["title"].lower().replace("· free stock video", ""), int(m.group(1)), r["view_count"] or 0))
 rows.sort(key=lambda x: -x[2])
 
-BAD = re.compile(r"\b(vertical|portrait|tiktok|instagram|logo|text|green screen|chroma)\b")
+BAD = re.compile(r"\b(vertical|portrait|tiktok|instagram|logo|text|green screen|chroma|kid|kids|child|children|baby|christmas|halloween|candle|candles|wedding|bride)")
 
 def search(q):
     words = q.lower().split()
