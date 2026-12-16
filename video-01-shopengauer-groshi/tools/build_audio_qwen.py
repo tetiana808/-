@@ -16,7 +16,10 @@ script, ref_wav, ref_txt, out = sys.argv[1:5]
 BATCH = int(sys.argv[5]) if len(sys.argv) > 5 else 6
 torch.set_num_threads(os.cpu_count() or 4)
 
-GAP_SENT, GAP_PARA, GAP_PAUSE, LEAD, TAIL = 0.45, 1.0, 2.2, 1.2, 1.5
+# Темп і паузи (власниця: «повільно й нудно» → пришвидшили). TEMPO — прискорення голосу без зміни тону.
+TEMPO = float(os.environ.get("TEMPO", "1.12"))
+GAP_SENT, GAP_PARA, GAP_PAUSE, LEAD, TAIL = 0.22, 0.5, 1.1, 0.5, 1.5
+MAX_INNER_PAUSE = 0.32  # паузи всередині речення, довші за це, стискаються
 
 blocks, cur = [], None
 for raw in open(script, encoding="utf-8"):
@@ -38,9 +41,10 @@ sents = [s for b in blocks for k, s in b["items"] if k == "text"]
 cache_dir = f"{out}/qwen_cache"
 os.makedirs(cache_dir, exist_ok=True)
 
-model = Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
-prompt = model.create_voice_clone_prompt(ref_audio=ref_wav, ref_text=open(ref_txt, encoding="utf-8").read().strip())
 SR = 24000
+todo = [i for i, s in enumerate(sents) if not os.path.exists(f"{cache_dir}/{i:04d}.npy")]
+model = None if not todo else Qwen3TTSModel.from_pretrained("Qwen/Qwen3-TTS-12Hz-1.7B-Base", device_map="cpu", dtype=torch.float32)
+prompt = None if not todo else model.create_voice_clone_prompt(ref_audio=ref_wav, ref_text=open(ref_txt, encoding="utf-8").read().strip())
 
 
 def ok(a, sr, text):
@@ -56,7 +60,6 @@ def synth(batch_texts, attempt=0):
     return wavs
 
 
-todo = [i for i, s in enumerate(sents) if not os.path.exists(f"{cache_dir}/{i:04d}.npy")]
 for k in range(0, len(todo), BATCH):
     idx = todo[k:k + BATCH]
     wavs = synth([sents[i] for i in idx])
@@ -77,6 +80,34 @@ def trim(a, thr=0.01):
     return a[max(0, nz[0] - pad): nz[-1] + pad]
 
 
+def squeeze(a, thr=0.012, win=0.02):
+    """Стискає довгі паузи всередині речення до MAX_INNER_PAUSE."""
+    n = int(win * SR)
+    rms = np.sqrt(np.convolve(a ** 2, np.ones(n) / n, mode="same"))
+    quiet = rms < thr
+    out, i, L, keep = [], 0, len(a), int(MAX_INNER_PAUSE * SR)
+    while i < L:
+        j = i
+        while j < L and quiet[j] == quiet[i]:
+            j += 1
+        seg = a[i:j]
+        if quiet[i] and len(seg) > keep:
+            h = keep // 2
+            seg = np.concatenate([seg[:h], seg[-h:]])
+        out.append(seg); i = j
+    return np.concatenate(out)
+
+
+def speed(a):
+    if abs(TEMPO - 1) < 1e-3:
+        return a
+    import subprocess
+    r = subprocess.run(["ffmpeg", "-v", "error", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "pipe:",
+                        "-af", f"atempo={TEMPO}", "-f", "f32le", "pipe:"], input=a.astype(np.float32).tobytes(),
+                       capture_output=True, check=True)
+    return np.frombuffer(r.stdout, dtype=np.float32)
+
+
 def sil(sec):
     return np.zeros(int(sec * SR), dtype=np.float32)
 
@@ -86,7 +117,7 @@ for b in blocks:
     start = t
     for kind, s in b["items"]:
         if kind == "text":
-            a = trim(np.load(f"{cache_dir}/{n:04d}.npy")); n += 1
+            a = speed(squeeze(trim(np.load(f"{cache_dir}/{n:04d}.npy")))); n += 1
             d = len(a) / SR
             subs.append({"start": t, "end": t + d, "text": s})
             audio += [a, sil(GAP_SENT)]
