@@ -21,7 +21,7 @@ for r in t:
         rows.append((r["title"].lower().replace("· free stock video", ""), int(m.group(1)), r["view_count"] or 0))
 rows.sort(key=lambda x: -x[2])
 
-BAD = re.compile(r"\b(vertical|portrait|tiktok|instagram|logo|text|green screen|chroma|kid|kids|child|children|baby|christmas|halloween|candle|candles|wedding|bride|"
+BAD = re.compile(r"\b(protest|protesters|protester|demonstration|demonstrators|rally|march|marching|riot|police|activist|activists|parade|festival|market|bokeh|night city|nightlife|vertical|portrait|tiktok|instagram|logo|text|green screen|chroma|kid|kids|child|children|baby|christmas|halloween|candle|candles|wedding|bride|"
                  r"laptop|phone|smartphone|cellphone|computer|office|tv|television|neon|car|cars|taxi|traffic|vr|virtual|headset|sign|writing|lettering|"
                  r"girl|boy|teen|teenager|student|school|fencing|fencer|knife|medical|hospital|microscope|laboratory|times square|new york|camper|van|selfie|"
                  r"tablet|concert|party|club|dance|dancing|bikini|swimsuit|drone shot of a city|skyscraper|subway|bus|tram|airport|shopping|mall|supermarket|"
