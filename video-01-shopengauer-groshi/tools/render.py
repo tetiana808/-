@@ -36,11 +36,15 @@ GRADE = ("eq=saturation=0.78:contrast=1.06:brightness=-0.035:gamma=0.97,"
          "colorbalance=rs=0.04:gs=0.01:bs=-0.05:rm=0.03:bm=-0.04:rh=0.02:bh=-0.03,"
          "vignette=angle=PI/4.2")
 
+def seg_path(i):
+    # у назві — ID кліпу і кількість кадрів: після заміни кадру сегмент перерендериться
+    return f"{seg_dir}/{i:04d}_{segs[i][0]}_{frames[i]}.mp4"
+
 def render_seg(i):
     vid, _ = segs[i]
     nf = frames[i]; d = nf / FPS
     src = f"{clips}/{vid}.mp4"
-    o = f"{seg_dir}/{i:04d}.mp4"
+    o = seg_path(i)
     if os.path.exists(o):
         return
     cd = probe_dur(src)
@@ -60,7 +64,7 @@ with ThreadPoolExecutor(4) as ex:
     list(ex.map(render_seg, range(len(segs))))
 with open(f"{part}/concat.txt", "w") as f:
     for i in range(len(segs)):
-        f.write(f"file '{seg_dir}/{i:04d}.mp4'\n")
+        f.write(f"file '{seg_path(i)}'\n")
 print("segments:", len(segs))
 
 # 2) субтитри ASS (шматки до ~7 слів)
