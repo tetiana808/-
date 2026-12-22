@@ -12,6 +12,7 @@ tl = json.load(open(f"{part}/timeline.json"))
 seg_dir = f"{part}/segs"; os.makedirs(seg_dir, exist_ok=True)
 random.seed(7)
 FPS = 25
+SEG_LEN = float(os.environ.get("SEG_LEN", "6.0"))  # середня тривалість кадру; для динамічних відео ≈4
 
 def probe_dur(p):
     return float(subprocess.check_output(["ffprobe", "-v", "error", "-show_entries", "format=duration",
@@ -23,7 +24,7 @@ for b in plan:
     cl = b["clips"] or prev
     prev = cl
     dur = b["end"] - b["start"]
-    n = max(len(cl), round(dur / 6.0)) if cl else 0
+    n = max(len(cl), round(dur / SEG_LEN)) if cl else 0
     for i in range(n):
         segs.append((cl[i % len(cl)], dur / n))
 
