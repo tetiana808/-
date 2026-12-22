@@ -25,6 +25,7 @@ PROG = {
     "dark":   ["Dm", "Bb", "F", "A"],
     "climax": ["Am", "F", "Dm", "E"],
     "hope":   ["C", "G", "Am", "F"],
+    "drive":  ["Am", "F", "C", "G"],   # динамічний пульс: швидке арпеджіо, стакато струнних, остинато баса
 }
 # канали/інструменти (GM, 0-based): піаніно, струнні, віолончель, хор, литаври
 INSTR = {"piano": (0, 0), "strings": (1, 49), "cello": (2, 42), "choir": (3, 52), "timp": (4, 47), "bass": (5, 43)}
@@ -51,19 +52,30 @@ for s in sections:
         c = chord(prog[bar % 4], 3)
         intensity = (t - st) / max(1, en - st)  # 0..1 всередині розділу
         # струнний фон
-        sv = {"calm": 38, "melody": 42, "dark": 40, "climax": 50 + 40 * intensity, "hope": 46}[style]
-        for n in c:
-            note("strings", t, n + 12, blen, sv)
+        sv = {"calm": 38, "melody": 42, "dark": 40, "climax": 50 + 40 * intensity, "hope": 46, "drive": 46}[style]
+        if style == "drive":
+            x = 0.0
+            while x < blen - 0.01:   # стакато вісімками
+                for n in c:
+                    note("strings", t + x, n + 12, 0.3, sv + (8 if x % 1 == 0 else 0))
+                note("cello", t + x, c[0] - 12, 0.4, 58 if x % 1 == 0 else 48)
+                x += 0.5
+            if bar % 1 == 0:
+                note("timp", t, c[0] - 12, 0.8, 55)
+                note("timp", t + 2.0, c[0] - 12, 0.8, 45)
+        else:
+            for n in c:
+                note("strings", t, n + 12, blen, sv)
         # піаніно: арпеджіо вісімками (у dark — рідше)
-        pv = {"calm": 52, "melody": 56, "dark": 44, "climax": 58 + 20 * intensity, "hope": 58}[style]
-        step = 1.0 if style == "dark" else 0.5
+        pv = {"calm": 52, "melody": 56, "dark": 44, "climax": 58 + 20 * intensity, "hope": 58, "drive": 52}[style]
+        step = 1.0 if style == "dark" else (0.25 if style == "drive" else 0.5)
         seq = arp_notes(c)
         k = 0; x = 0.0
         while x < blen - 0.01:
             note("piano", t + x, seq[k % 8], step * 1.8, pv - (8 if k % 2 else 0))
             k += 1; x += step
         # мелодія зверху (melody / hope / climax): довгі ноти з акорду
-        if style in ("melody", "hope", "climax") and bar % 2 == 0:
+        if style in ("melody", "hope", "climax", "drive") and bar % 2 == 0:
             top = c[random.choice([0, 1, 2])] + 24
             note("piano", t + 2.0, top, 1.9, pv + 6)
         # віолончель / бас
