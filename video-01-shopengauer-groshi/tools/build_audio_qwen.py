@@ -19,6 +19,9 @@ torch.set_num_threads(os.cpu_count() or 4)
 # Темп і паузи (власниця: «повільно й нудно» → пришвидшили). TEMPO — прискорення голосу без зміни тону.
 TEMPO = float(os.environ.get("TEMPO", "1.12"))
 GAP_SENT, GAP_PARA, GAP_PAUSE, LEAD, TAIL = 0.22, 0.5, 1.1, 0.5, 1.5
+# «Драйвовий» режим для динамічних відео: DRIVE=1 → коротші паузи (TEMPO задається окремо, напр. 1.2)
+if os.environ.get("DRIVE") == "1":
+    GAP_SENT, GAP_PARA, GAP_PAUSE = 0.14, 0.32, 0.8
 MAX_INNER_PAUSE = 0.32  # паузи всередині речення, довші за це, стискаються
 
 blocks, cur = [], None
