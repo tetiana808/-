@@ -12,6 +12,8 @@ tl = json.load(open(f"{part}/timeline.json"))
 seg_dir = f"{part}/segs"; os.makedirs(seg_dir, exist_ok=True)
 random.seed(7)
 FPS = 25
+VERT = os.environ.get("VERTICAL") == "1"  # 1080x1920 для Shorts/TikTok
+W, H = (1080, 1920) if VERT else (1920, 1080)
 SEG_LEN = float(os.environ.get("SEG_LEN", "6.0"))  # середня тривалість кадру; для динамічних відео ≈4
 
 def probe_dur(p):
@@ -53,9 +55,10 @@ def render_seg(i):
     slow = cd < d + 0.3  # закороткий кліп — уповільнюємо
     pts = f"setpts={min(2.5, (d + 0.5) / max(cd - 0.2, 0.5)):.3f}*PTS," if slow else ""
     sign = 1 if i % 2 else -1
-    x = f"(iw-1920)/2+{sign}*(iw-1920)/2*(t/{d:.3f}-0.5)*1.8"
-    vf = (f"{pts}fps={FPS},scale=2040:1148:force_original_aspect_ratio=increase,crop=2040:1148,"
-          f"crop=1920:1080:x='{x}':y=(ih-1080)/2,{GRADE},format=yuv420p")
+    BW, BH = round(W * 1.0625), round(H * 1.0625)
+    x = f"(iw-{W})/2+{sign}*(iw-{W})/2*(t/{d:.3f}-0.5)*1.8"
+    vf = (f"{pts}fps={FPS},scale={BW}:{BH}:force_original_aspect_ratio=increase,crop={BW}:{BH},"
+          f"crop={W}:{H}:x='{x}':y=(ih-{H})/2,{GRADE},format=yuv420p")
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-ss", f"{ss:.2f}", "-i", src, "-frames:v", str(nf), "-vf", vf,
                     "-an", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19", "-r", str(FPS), o + ".tmp.mp4"],
                    check=True)
@@ -79,7 +82,7 @@ def srt_ts(t):
 events = []
 for s in tl["subs"]:
     words = s["text"].split()
-    n = max(1, -(-len(words) // 7))
+    n = max(1, -(-len(words) // (3 if VERT else 7)))
     size = -(-len(words) // n)
     chunks = [" ".join(words[i:i + size]) for i in range(0, len(words), size)]
     L = sum(len(c) for c in chunks); t = s["start"]
@@ -87,14 +90,17 @@ for s in tl["subs"]:
         d = (s["end"] - s["start"]) * len(c) / L
         events.append((t, t + d, c)); t += d
 
-ass = """[Script Info]
+STYLE = ("Style: Default,DejaVu Serif,84,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,70,70,620,204"
+         if VERT else
+         "Style: Default,DejaVu Serif,62,&H00F2F2F2,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,3.2,1.5,2,160,160,95,204")
+ass = f"""[Script Info]
 ScriptType: v4.00+
-PlayResX: 1920
-PlayResY: 1080
+PlayResX: {W}
+PlayResY: {H}
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Default,DejaVu Serif,62,&H00F2F2F2,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,3.2,1.5,2,160,160,95,204
+{STYLE}
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
