@@ -90,7 +90,7 @@ def thumb_a():
     d = ImageDraw.Draw(base)
     text(d, (50, 70), "ВСТАВАЙ.", font_fit("ВСТАВАЙ.", 600, 190), WHITE)
     text(d, (50, 290), "НО РАДИ", font_fit("НО РАДИ", 600, 150), YELLOW)
-    bar(d, 64, 470, "ЧЕГО?", ImageFont.truetype(OSW, 110))
+    bar(d, 64, 470, "КОГО?", ImageFont.truetype(OSW, 110))
     d.text((56, 640), NAME, font=ImageFont.truetype(OSW, 38), fill=(240, 230, 220))
     return base
 
@@ -122,9 +122,9 @@ def thumb_b():
     base.paste(Image.new("RGBA", (W, H), (40, 0, 0, 255)), (0, 0), crack)
     left_shade(base, 0.8)
     d = ImageDraw.Draw(base)
-    text(d, (50, 60), "ПОЧЕМУ", font_fit("ПОЧЕМУ", 600, 170), WHITE)
+    text(d, (50, 60), "ТВОЯ", font_fit("ТВОЯ", 600, 170), WHITE)
     text(d, (50, 250), "ДИСЦИПЛИНА", font_fit("ДИСЦИПЛИНА", 620, 150), YELLOW)
-    bar(d, 64, 460, "ТЕБЯ ЛОМАЕТ", ImageFont.truetype(OSW, 96))
+    bar(d, 64, 460, "ЛОМАЕТ ТЕБЯ", ImageFont.truetype(OSW, 96))
     d.text((56, 640), NAME, font=ImageFont.truetype(OSW, 38), fill=(225, 225, 235))
     return base
 
@@ -138,14 +138,14 @@ def thumb_c():
     place(base, b, 710, 950, 15)
     left_shade(base, 0.6)
     d = ImageDraw.Draw(base)
-    text(d, (50, 25), "ЧТО, ЕСЛИ", font_fit("ЧТО, ЕСЛИ", 620, 130), WHITE)
-    text(d, (50, 165), "БЫ ТЫ", font_fit("БЫ ТЫ", 620, 130), WHITE)
-    y = bar(d, 64, 330, "НИКОГДА", ImageFont.truetype(OSW, 96))
-    text(d, (50, y + 5), "НЕ СДАВАЛСЯ?", font_fit("НЕ СДАВАЛСЯ?", 620, 104), YELLOW)
+    text(d, (40, -30), "3652", ImageFont.truetype(OSW, 300), YELLOW, stroke=10)
+    text(d, (50, 330), "ДНЯ БЕЗ ПРОПУСКА", font_fit("ДНЯ БЕЗ ПРОПУСКА", 620, 90), WHITE)
+    bar(d, 64, 470, "И ОДИН ЗВОНОК", ImageFont.truetype(OSW, 92))
     d.text((56, 640), NAME, font=ImageFont.truetype(OSW, 38), fill=(245, 232, 215))
     return base
 
 
-for name, fn in [("ma_A", thumb_a), ("ma_B", thumb_b), ("ma_C", thumb_c)]:
+# пари з назвами: 1 — «Что, если бы ты родился с железной волей?», 2 — «Почему железная воля делает тебя несчастным», 3 — «Если ты не умеешь остановиться, послушай это»
+for name, fn in [("ma_1", thumb_c), ("ma_2", thumb_b), ("ma_3", thumb_a)]:
     fn().convert("RGB").save(f"{OUT}/{name}.jpg", quality=92)
     print(name)
