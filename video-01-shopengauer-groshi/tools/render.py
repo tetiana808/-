@@ -90,7 +90,7 @@ for s in tl["subs"]:
         d = (s["end"] - s["start"]) * len(c) / L
         events.append((t, t + d, c)); t += d
 
-STYLE = ("Style: Default,DejaVu Serif,84,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,70,70,620,204"
+STYLE = ("Style: Default,DejaVu Serif,96,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,5,2,2,70,70,620,204"
          if VERT else
          "Style: Default,DejaVu Serif,62,&H00F2F2F2,&H00FFFFFF,&H00101010,&H80000000,1,0,0,0,100,100,0,0,1,3.2,1.5,2,160,160,95,204")
 ass = f"""[Script Info]
