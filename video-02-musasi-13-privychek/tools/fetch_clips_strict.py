@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 import pyarrow.parquet as pq
 
 cat_path, clips_dir, *timelines = sys.argv[1:]
-SEG = 6.0  # середня довжина одного кадру, сек
+SEG = float(os.environ.get("SEG", "6.0"))  # середня довжина одного кадру, сек (для шортсів — менше)
 os.makedirs(clips_dir, exist_ok=True)
 
 t = pq.read_table(cat_path, columns=["title", "video", "duration", "view_count", "sfw"]).to_pylist()
